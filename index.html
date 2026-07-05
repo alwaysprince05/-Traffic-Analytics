@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Traffic Analytics Preview</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #08111d;
+      --bg-2: #0d1726;
+      --panel: rgba(13, 23, 38, 0.82);
+      --panel-strong: rgba(16, 29, 48, 0.95);
+      --line: rgba(159, 187, 228, 0.16);
+      --line-soft: rgba(255, 255, 255, 0.08);
+      --text: #eef4ff;
+      --muted: #a6b7d1;
+      --accent: #73d8ff;
+      --accent-2: #9df59d;
+      --warm: #ffd983;
+      --shadow: 0 22px 70px rgba(0, 0, 0, 0.34);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: "Sora", "Avenir Next", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(115, 216, 255, 0.18), transparent 28%),
+        radial-gradient(circle at 85% 12%, rgba(157, 245, 157, 0.12), transparent 24%),
+        linear-gradient(160deg, var(--bg), var(--bg-2) 62%, #091320 100%);
+    }
+
+    .shell {
+      width: min(1180px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 28px 0 36px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 0 6px rgba(115, 216, 255, 0.08);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(290px, 0.75fr);
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .hero-main {
+      padding: 30px;
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 30%),
+        var(--panel);
+    }
+
+    .hero-main::after {
+      content: "";
+      position: absolute;
+      inset: auto -70px -85px auto;
+      width: 250px;
+      height: 250px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(115, 216, 255, 0.16), transparent 70%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      color: var(--accent);
+      font-size: 0.75rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 11ch;
+      font-size: clamp(2.6rem, 5vw, 4.8rem);
+      line-height: 0.95;
+      letter-spacing: -0.06em;
+    }
+
+    .lead {
+      margin: 18px 0 0;
+      max-width: 62ch;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.75;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .pill {
+      padding: 10px 13px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    .pill.accent {
+      color: var(--accent);
+    }
+
+    .pill.good {
+      color: var(--accent-2);
+    }
+
+    .pill.warn {
+      color: var(--warm);
+    }
+
+    .hero-side {
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+      align-content: start;
+      background: var(--panel-strong);
+    }
+
+    .metric,
+    .note,
+    .info-card,
+    .panel-card {
+      border-radius: 18px;
+      border: 1px solid var(--line-soft);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .metric,
+    .note {
+      padding: 16px;
+    }
+
+    .metric-label,
+    .section-kicker {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .metric strong,
+    .note strong {
+      display: block;
+      line-height: 1.45;
+      font-size: 0.97rem;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .panel-card {
+      padding: 18px;
+    }
+
+    .dashboard {
+      grid-column: span 7;
+    }
+
+    .summary {
+      grid-column: span 5;
+    }
+
+    .section-title {
+      margin: 0 0 14px;
+      font-size: 1rem;
+      letter-spacing: -0.03em;
+    }
+
+    .frame {
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: #08111d;
+      margin-bottom: 14px;
+    }
+
+    .frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .caption {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.65;
+    }
+
+    .summary-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+
+    .summary-list li {
+      padding: 14px 15px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .summary-list strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    code {
+      padding: 0.18rem 0.42rem;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-size: 0.92em;
+    }
+
+    @media (max-width: 980px) {
+      .hero,
+      .content {
+        grid-template-columns: 1fr;
+      }
+
+      .dashboard,
+      .summary {
+        grid-column: span 1;
+      }
+
+      h1 {
+        max-width: 12ch;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .shell {
+        width: min(100% - 18px, 1180px);
+        padding: 18px 0 22px;
+      }
+
+      .hero-main,
+      .hero-side,
+      .panel-card {
+        padding: 18px;
+      }
+
+      h1 {
+        font-size: clamp(2.2rem, 12vw, 3.4rem);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="topbar">
+      <div class="brand"><span class="brand-mark"></span>Traffic Analytics</div>
+      <div>Clean preview of the current project output</div>
+    </div>
+
+    <section class="hero">
+      <div class="panel hero-main">
+        <div class="eyebrow">Vehicle tracking dashboard</div>
+        <h1>Cleaner traffic analytics, presented with a sharper visual hierarchy.</h1>
+        <p class="lead">
+          This preview mirrors the project’s goal: detect vehicles in a road video, track them across frames, and pair the annotated result with a compact analytics dashboard.
+        </p>
+        <div class="pill-row">
+          <div class="pill accent">YOLOv8 detection</div>
+          <div class="pill good">ByteTrack IDs</div>
+          <div class="pill warn">Live density charts</div>
+        </div>
+      </div>
+
+      <aside class="panel hero-side">
+        <div class="metric">
+          <span class="metric-label">Input required</span>
+          <strong>Add <code>video.mp4</code> before running <code>python main.py</code>.</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Preview style</span>
+          <strong>The interface is now more compact, balanced, and easier to scan.</strong>
+        </div>
+        <div class="note">
+          <span class="metric-label">Output</span>
+          <strong>The processed video is saved as <code>output.mp4</code>.</strong>
+        </div>
+      </aside>
+    </section>
+
+    <section class="content">
+      <article class="panel panel-card dashboard">
+        <span class="section-kicker">Analytics panel</span>
+        <h2 class="section-title">Dashboard snapshot</h2>
+        <div class="frame">
+          <img src="temp_density.png" alt="Traffic density chart" />
+        </div>
+        <div class="frame">
+          <img src="temp_size.png" alt="Vehicle size distribution chart" />
+        </div>
+        <p class="caption">
+          These charts reflect the same dashboard elements generated by the script. Once a source video is available, they sit beside the tracked video feed in the final render.
+        </p>
+      </article>
+
+      <article class="panel panel-card summary">
+        <span class="section-kicker">At a glance</span>
+        <h2 class="section-title">What it shows</h2>
+        <ul class="summary-list">
+          <li><strong>Detection:</strong> cars, trucks, buses, and motorcycles are identified frame by frame.</li>
+          <li><strong>Tracking:</strong> persistent IDs and colored trajectories keep each vehicle readable.</li>
+          <li><strong>Analysis:</strong> bounding-box area is used for small, medium, and large size grouping.</li>
+          <li><strong>Export:</strong> all overlays are combined into a single output video.</li>
+        </ul>
+        <p class="footer-note">
+          If you want the page to look even closer to the final video output, I can add a live mock video frame area or a simple browser player for <code>output.mp4</code>.
+        </p>
+      </article>
+    </section>
+  </main>
+</body>
+</html>
